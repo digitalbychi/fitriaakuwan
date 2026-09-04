@@ -22,17 +22,23 @@ function showToast(message) {
 }
 function getGuests() { return JSON.parse(localStorage.getItem(guestsKey) || '[]'); }
 function getInvitationBaseUrl() {
-  const url = new URL(window.location.href);
+  const dashboardUrl = new URL(window.location.href);
 
-  url.pathname = url.pathname.replace(/\/dashboard\/index\.html$/, '/');
-  url.pathname = url.pathname.replace(/\/dashboard\.html$/, '/');
-  url.search = '';
-  url.hash = '';
+  dashboardUrl.pathname = dashboardUrl.pathname.replace(/\/dashboard(?:\/index\.html)?\/?$/, '/');
+  dashboardUrl.pathname = dashboardUrl.pathname.replace(/\/dashboard\.html$/, '/');
+  dashboardUrl.search = '';
+  dashboardUrl.hash = '';
 
-  return url.toString();
+  if (!dashboardUrl.pathname.endsWith('/')) {
+    dashboardUrl.pathname += '/';
+  }
+
+  return dashboardUrl;
 }
-function createGuestUrl(name) {
-  return new URL(`?to=${encodeURIComponent(name)}`, getInvitationBaseUrl()).toString();
+function createInvitationUrl(guestName) {
+  const invitationUrl = getInvitationBaseUrl();
+  invitationUrl.search = `?to=${encodeURIComponent(guestName)}`;
+  return invitationUrl.toString();
 }
 function personalizeMessage(template, guestName) {
   return template.replace(/\[nama\]/gi, guestName);
@@ -47,7 +53,7 @@ function renderGuests() {
   guestCount.textContent = guests.length;
   emptyState.hidden = guests.length > 0;
   guestTableBody.innerHTML = guests.map((name, index) => {
-    const personalInvitationUrl = createGuestUrl(name);
+    const personalInvitationUrl = createInvitationUrl(name);
     return `<tr><td>${index + 1}</td><td class="guest-name-cell">${escapeHtml(name)}</td><td><a class="personal-link" href="${personalInvitationUrl}" target="_blank" rel="noopener">${personalInvitationUrl}</a></td><td><button class="action-button" data-action="copy" data-name="${escapeHtml(name)}" data-personal-url="${personalInvitationUrl}" type="button">Copy Link</button><button class="action-button share" data-action="share" data-name="${escapeHtml(name)}" data-personal-url="${personalInvitationUrl}" type="button">Share WA</button></td></tr>`;
   }).join('');
 }
